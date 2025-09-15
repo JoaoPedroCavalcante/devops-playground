@@ -1,0 +1,134 @@
+# CI/CD Pipeline para Projeto DevOps de Estudos
+# Este workflow executa testes, linting e build a cada push/PR
+
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  # Job de testes e qualidade de código
+  test:
+    name: Testes e Qualidade
+    runs-on: ubuntu-latest
+    
+    strategy:
+      matrix:
+        node-version: [16.x, 18.x, 20.x]
+    
+    steps:
+    - name: 📥 Checkout do código
+      uses: actions/checkout@v4
+    
+    - name: 🟢 Configurar Node.js ${{ matrix.node-version }}
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ matrix.node-version }}
+        cache: 'npm'
+    
+    - name: 📦 Instalar dependências
+      run: npm ci
+    
+    - name: 🔍 Executar linting
+      run: npm run lint
+    
+    - name: 🧪 Executar testes
+      run: npm run test:coverage
+    
+    - name: 📊 Upload coverage para Codecov
+      if: matrix.node-version == '18.x'
+      uses: codecov/codecov-action@v3
+      with:
+        file: ./coverage/lcov.info
+        flags: unittests
+        name: codecov-umbrella
+    
+    - name: 💾 Armazenar artefatos de cobertura
+      if: matrix.node-version == '18.x'
+      uses: actions/upload-artifact@v4
+      with:
+        name: coverage-report
+        path: coverage/
+
+  # Job de build e deploy (apenas em prod)
+  build-and-deploy:
+    name: Build e Deploy
+    needs: test
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    
+    steps:
+    - name: 📥 Checkout do código
+      uses: actions/checkout@v4
+    
+    - name: 🟢 Configurar Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+        cache: 'npm'
+    
+    - name: 📦 Instalar dependências
+      run: npm ci
+    
+    - name: 🏗️ Build da aplicação
+      run: |
+        echo "Build executado com sucesso!"
+        echo "Versão: $(node -p "require('./package.json').version")"
+    
+    - name: 🧪 Teste de smoke (verificação rápida)
+      run: |
+        npm start &
+        SERVER_PID=$!
+        sleep 5
+        curl -f http://localhost:3000/api/health || exit 1
+        kill $SERVER_PID
+    
+    - name: 🚀 Simular Deploy
+      run: |
+        echo "🎉 Deploy simulado executado com sucesso!"
+        echo "📅 Data: $(date)"
+        echo "🏷️ Commit: ${{ github.sha }}"
+        echo "👤 Autor: ${{ github.actor }}"
+
+  # Job de segurança
+  security:
+    name: Verificações de Segurança
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: 📥 Checkout do código
+      uses: actions/checkout@v4
+    
+    - name: 🟢 Configurar Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+        cache: 'npm'
+    
+    - name: 🔒 Auditoria de segurança
+      run: npm audit --audit-level=moderate
+    
+    - name: 🔍 Verificar vulnerabilidades conhecidas
+      run: |
+        npx audit-ci --moderate
+      continue-on-error: true
+
+  # Job de notificação (opcional)
+  notify:
+    name: Notificações
+    needs: [test, build-and-deploy]
+    runs-on: ubuntu-latest
+    if: always()
+    
+    steps:
+    - name: 📢 Status da pipeline
+      run: |
+        if [ "${{ needs.test.result }}" == "success" ] && [ "${{ needs.build-and-deploy.result }}" == "success" ]; then
+          echo "✅ Pipeline executada com sucesso!"
+        else
+          echo "❌ Falha na pipeline - verificar logs"
+          exit 1
+        fi

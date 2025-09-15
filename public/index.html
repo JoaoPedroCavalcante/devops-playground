@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Site de Estudos DevOps - Git/GitHub</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <h1><i class="fas fa-code-branch"></i> DevOps Study Site</h1>
+            <p>Projeto para estudos de Git, GitHub e CI/CD</p>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="nav">
+        <div class="container">
+            <button class="tab-btn active" data-tab="health">
+                <i class="fas fa-heartbeat"></i> Health Check
+            </button>
+            <button class="tab-btn" data-tab="users">
+                <i class="fas fa-users"></i> Usuários
+            </button>
+            <button class="tab-btn" data-tab="products">
+                <i class="fas fa-shopping-cart"></i> Produtos
+            </button>
+        </div>
+    </nav>
+
+    <main class="main">
+        <div class="container">
+            <!-- Health Check Tab -->
+            <section id="health-tab" class="tab-content active">
+                <div class="card">
+                    <h2><i class="fas fa-heartbeat"></i> System Health</h2>
+                    <div class="button-group">
+                        <button onclick="checkHealth()" class="btn btn-primary">
+                            <i class="fas fa-check"></i> Verificar Saúde
+                        </button>
+                        <button onclick="checkDetailedHealth()" class="btn btn-secondary">
+                            <i class="fas fa-info-circle"></i> Health Detalhado
+                        </button>
+                    </div>
+                    <div id="health-result" class="result"></div>
+                </div>
+            </section>
+
+            <!-- Users Tab -->
+            <section id="users-tab" class="tab-content">
+                <div class="card">
+                    <h2><i class="fas fa-users"></i> Gerenciar Usuários</h2>
+                    
+                    <!-- Create User Form -->
+                    <div class="form-section">
+                        <h3>Criar Usuário</h3>
+                        <form id="user-form" class="form">
+                            <input type="text" id="user-name" placeholder="Nome" required>
+                            <input type="email" id="user-email" placeholder="Email" required>
+                            <input type="number" id="user-age" placeholder="Idade">
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-plus"></i> Criar Usuário
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Users List -->
+                    <div class="button-group">
+                        <button onclick="loadUsers()" class="btn btn-primary">
+                            <i class="fas fa-list"></i> Listar Usuários
+                        </button>
+                        <button onclick="clearResults('users-result')" class="btn btn-warning">
+                            <i class="fas fa-broom"></i> Limpar
+                        </button>
+                    </div>
+                    <div id="users-result" class="result"></div>
+                </div>
+            </section>
+
+            <!-- Products Tab -->
+            <section id="products-tab" class="tab-content">
+                <div class="card">
+                    <h2><i class="fas fa-shopping-cart"></i> Gerenciar Produtos</h2>
+                    
+                    <!-- Create Product Form -->
+                    <div class="form-section">
+                        <h3>Criar Produto</h3>
+                        <form id="product-form" class="form">
+                            <input type="text" id="product-name" placeholder="Nome do Produto" required>
+                            <input type="number" id="product-price" placeholder="Preço" step="0.01" required>
+                            <input type="text" id="product-category" placeholder="Categoria" required>
+                            <input type="number" id="product-stock" placeholder="Estoque" min="0">
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-plus"></i> Criar Produto
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Product Filters -->
+                    <div class="form-section">
+                        <h3>Filtros</h3>
+                        <div class="form filters">
+                            <input type="text" id="filter-category" placeholder="Filtrar por categoria">
+                            <input type="number" id="filter-min-price" placeholder="Preço mínimo" step="0.01">
+                            <input type="number" id="filter-max-price" placeholder="Preço máximo" step="0.01">
+                            <label>
+                                <input type="checkbox" id="filter-in-stock"> Apenas em estoque
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Products List -->
+                    <div class="button-group">
+                        <button onclick="loadProducts()" class="btn btn-primary">
+                            <i class="fas fa-list"></i> Listar Produtos
+                        </button>
+                        <button onclick="clearResults('products-result')" class="btn btn-warning">
+                            <i class="fas fa-broom"></i> Limpar
+                        </button>
+                    </div>
+                    <div id="products-result" class="result"></div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p><i class="fas fa-graduation-cap"></i> Projeto educacional para curso DevOps - 2025</p>
+            <p><i class="fab fa-github"></i> Ideal para práticas com Git, GitHub Actions e CI/CD</p>
+        </div>
+    </footer>
+
+    <!-- Loading Spinner -->
+    <div id="loading" class="loading hidden">
+        <i class="fas fa-spinner fa-spin"></i>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

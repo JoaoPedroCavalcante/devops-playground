@@ -1,0 +1,88 @@
+# Workflow para deploy automático
+# Executado apenas quando há tags de versão
+
+name: Deploy Produção
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'  # Triggers on version tags like v1.0.0
+
+jobs:
+  deploy:
+    name: Deploy para Produção
+    runs-on: ubuntu-latest
+    environment: production
+    
+    steps:
+    - name: 📥 Checkout do código
+      uses: actions/checkout@v4
+    
+    - name: 🏷️ Extrair versão da tag
+      id: version
+      run: |
+        VERSION=${GITHUB_REF#refs/tags/}
+        echo "version=$VERSION" >> $GITHUB_OUTPUT
+        echo "Versão a ser deployada: $VERSION"
+    
+    - name: 🟢 Configurar Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+        cache: 'npm'
+    
+    - name: 📦 Instalar dependências
+      run: npm ci --only=production
+    
+    - name: 🧪 Testes de aceitação
+      run: |
+        echo "🧪 Executando testes de aceitação..."
+        npm test
+    
+    - name: 🏗️ Build de produção
+      run: |
+        echo "🏗️ Criando build de produção..."
+        echo "Versão: ${{ steps.version.outputs.version }}"
+        echo "Data: $(date)"
+        echo "Commit: $GITHUB_SHA"
+    
+    - name: 📦 Criar pacote de deploy
+      run: |
+        echo "📦 Criando pacote de deploy..."
+        tar -czf deploy-package.tar.gz \
+          src/ \
+          public/ \
+          package.json \
+          package-lock.json
+        
+        echo "Tamanho do pacote:"
+        ls -lh deploy-package.tar.gz
+    
+    - name: 🚀 Deploy simulado
+      run: |
+        echo "🚀 Executando deploy para produção..."
+        echo "🌐 URL: https://site-estudos-devops.exemplo.com"
+        echo "📅 Data de deploy: $(date)"
+        echo "🏷️ Versão: ${{ steps.version.outputs.version }}"
+        echo "✅ Deploy concluído com sucesso!"
+    
+    - name: 🏥 Health check pós-deploy
+      run: |
+        echo "🏥 Executando health check..."
+        # Simular verificação de saúde
+        sleep 3
+        echo "✅ Aplicação funcionando corretamente"
+        echo "📊 Status: Healthy"
+    
+    - name: 📢 Notificação de sucesso
+      if: success()
+      run: |
+        echo "🎉 Deploy da versão ${{ steps.version.outputs.version }} realizado com sucesso!"
+        echo "📝 Changelog disponível em: https://github.com/${{ github.repository }}/releases/tag/${{ steps.version.outputs.version }}"
+    
+    - name: 🚨 Notificação de falha
+      if: failure()
+      run: |
+        echo "❌ Falha no deploy da versão ${{ steps.version.outputs.version }}"
+        echo "🔍 Verificar logs para mais detalhes"
+        exit 1
